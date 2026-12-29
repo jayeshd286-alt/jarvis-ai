@@ -24,7 +24,7 @@ def home():
 def chat(request: ChatRequest):
     try:
         response = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash-lite",
             contents=request.message
         )
         return {"reply": response.text}
