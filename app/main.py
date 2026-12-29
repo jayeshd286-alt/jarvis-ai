@@ -30,6 +30,7 @@ def chat(request: ChatRequest):
         return {"reply": response.text}
 
     except Exception as e:
+        print("GEMINI ERROR:", repr(e))
         raise HTTPException(
             status_code=500,
             detail="JARVIS encountered an error. Please try again."
