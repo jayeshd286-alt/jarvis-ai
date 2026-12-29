@@ -3,8 +3,17 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from google import genai
 
+from fastapi.middleware.cors import CORSMiddleware
+
 app = FastAPI(title="JARVIS AI")
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 client = genai.Client(
     api_key=os.getenv("GEMINI_API_KEY")
 )
