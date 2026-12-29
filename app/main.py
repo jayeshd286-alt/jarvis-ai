@@ -1,6 +1,16 @@
-from fastapi import FastAPI
+import os
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from google import genai
 
 app = FastAPI(title="JARVIS AI")
+
+client = genai.Client(
+    api_key=os.getenv("GEMINI_API_KEY")
+)
+
+class ChatRequest(BaseModel):
+    message: str
 
 @app.get("/")
 def home():
@@ -9,3 +19,18 @@ def home():
         "status": "ONLINE",
         "message": "At your service."
     }
+
+@app.post("/chat")
+def chat(request: ChatRequest):
+    try:
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=request.message
+        )
+        return {"reply": response.text}
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail="JARVIS encountered an error. Please try again."
+        )
