@@ -2,6 +2,7 @@ import os
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from google import genai
+from google.genai import types
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="JARVIS AI")
@@ -19,8 +20,14 @@ client = genai.Client(
 )
 
 
+class HistoryMessage(BaseModel):
+    role: str
+    text: str
+
+
 class ChatRequest(BaseModel):
     message: str
+    history: list[HistoryMessage] = []
 
 
 JARVIS_IDENTITY = """
@@ -67,14 +74,26 @@ def home():
 @app.post("/chat")
 def chat(request: ChatRequest):
     try:
-        response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=(
-                JARVIS_IDENTITY
-                + "\n\nUSER MESSAGE:\n"
-                + request.message
-            )
-        )
+  history = [
+    {
+        "role": item.role,
+        "parts": [{"text": item.text}]
+    }
+    for item in request.history[-20:]
+]
+
+history.append({
+    "role": "user",
+    "parts": [{"text": request.message}]
+})
+
+response = client.models.generate_content(
+    model="gemini-3.5-flash-lite",
+    contents=history,
+    config=types.GenerateContentConfig(
+        system_instruction=JARVIS_IDENTITY
+    )
+)
 
         return {"reply": response.text}
 
