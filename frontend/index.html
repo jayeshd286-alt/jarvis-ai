@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS | Personal AI System</title>
+<style>
+:root {
+  --blue: #42d9ff;
+  --cyan: #8af1ff;
+  --bg: #050b14;
+  --panel: rgba(12, 27, 43, .72);
+  --muted: #7895aa;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: #e8f8ff;
+  background:
+    radial-gradient(ellipse at 50% 35%, #102d43 0%, transparent 48%),
+    linear-gradient(135deg, #030811, #071522 55%, #030811);
+  font-family: "Segoe UI", Arial, sans-serif;
+  overflow-x: hidden;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .22;
+  background-image: linear-gradient(rgba(66,217,255,.08) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(66,217,255,.08) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+header {
+  height: 76px;
+  padding: 0 5%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(66,217,255,.2);
+  background: rgba(3,10,18,.65);
+}
+.brand { letter-spacing: 5px; font-size: 22px; color: var(--cyan); }
+.brand small { display:block; font-size:9px; letter-spacing:3px; color:var(--muted); margin-top:4px; }
+.status { color:#77e6bd; font-size:12px; letter-spacing:2px; }
+.status::before { content:"●"; margin-right:9px; text-shadow:0 0 10px #77e6bd; }
+main {
+  width: min(1400px, 94%);
+  margin: 28px auto;
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  gap: 18px;
+}
+.panel {
+  border: 1px solid rgba(66,217,255,.22);
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 0 30px rgba(0,150,220,.05), inset 0 0 25px rgba(66,217,255,.025);
+}
+.panel h3 {
+  margin: 0 0 18px;
+  font-size: 11px;
+  letter-spacing: 3px;
+  color: var(--cyan);
+  font-weight: 500;
+}
+.metric { margin: 20px 0; }
+.metric label { display:block; color:var(--muted); font-size:11px; letter-spacing:1px; }
+.metric strong { display:block; font-size:19px; font-weight:400; margin-top:7px; }
+.line { height:3px; background:#183246; margin-top:10px; overflow:hidden; }
+.line span { display:block; height:100%; width:78%; background:var(--blue); box-shadow:0 0 10px var(--blue); }
+.core-area { text-align:center; min-height:390px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.core {
+  width:190px; height:190px; border-radius:50%;
+  position:relative; display:grid; place-items:center;
+  background: radial-gradient(circle, #b5f8ff 0%, #28bde9 9%, #0876aa 28%, rgba(4,37,65,.5) 58%, transparent 70%);
+  box-shadow: 0 0 35px #16b9f0, 0 0 90px rgba(0,170,255,.45), inset 0 0 25px #8af1ff;
+  animation: pulse 3s ease-in-out infinite;
+}
+.core::before, .core::after {
+  content:""; position:absolute; inset:-17px; border:1px solid rgba(66,217,255,.65);
+  border-radius:50%; animation: spin 12s linear infinite;
+}
+.core::after { inset:-30px; border-style:dashed; opacity:.5; animation-direction:reverse; animation-duration:20s; }
+.core span { font-size:23px; letter-spacing:4px; color:white; text-shadow:0 0 15px white; }
+@keyframes pulse { 50% { transform:scale(1.06); box-shadow:0 0 55px #16b9f0, 0 0 120px rgba(0,170,255,.55); } }
+@keyframes spin { to { transform:rotate(360deg); } }
+.core.thinking { animation: pulse .7s ease-in-out infinite; }
+.core-area h2 { font-weight:300; letter-spacing:7px; font-size:18px; margin:42px 0 8px; }
+.core-area p { color:var(--muted); font-size:11px; letter-spacing:2px; }
+.chat-panel { grid-column:1 / -1; }
+.chat-panel h3 { margin-bottom:12px; }
+#chat {
+  height:260px; overflow-y:auto; padding:10px 4px;
+  display:flex; flex-direction:column; gap:13px;
+}
+.message { max-width:80%; padding:12px 15px; border-radius:12px; line-height:1.5; font-size:14px; white-space:pre-wrap; }
+.bot { align-self:flex-start; background:rgba(32,120,155,.17); border:1px solid rgba(66,217,255,.2); }
+.user { align-self:flex-end; background:rgba(66,217,255,.13); border:1px solid rgba(66,217,255,.35); }
+.input-row { display:flex; gap:10px; margin-top:12px; }
+input {
+  flex:1; min-width:0; padding:15px; border-radius:9px;
+  color:white; background:rgba(2,12,22,.85);
+  border:1px solid rgba(66,217,255,.3); outline:none; font-size:14px;
+}
+input:focus { border-color:var(--blue); box-shadow:0 0 12px rgba(66,217,255,.15); }
+button {
+  border:1px solid var(--blue); color:#03111b; background:var(--blue);
+  padding:0 24px; border-radius:9px; cursor:pointer; font-weight:700;
+}
+button:disabled { opacity:.5; cursor:wait; }
+footer { text-align:center; color:#58788d; font-size:10px; letter-spacing:2px; padding:10px 0 25px; }
+@media(max-width:800px) {
+  main { grid-template-columns:1fr; }
+  .core-area { grid-row:1; min-height:300px; }
+  .chat-panel { grid-column:auto; }
+  .message { max-width:92%; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">J.A.R.V.I.S.<small>PERSONAL INTELLIGENCE SYSTEM</small></div>
+  <div class="status" id="status">SYSTEM ONLINE</div>
+</header>
+
+<main>
+  <section class="panel">
+    <h3>SYSTEM DIAGNOSTICS</h3>
+    <div class="metric"><label>CORE STATUS</label><strong id="coreStatus">Operational</strong><div class="line"><span></span></div></div>
+    <div class="metric"><label>AI CONNECTION</label><strong id="connection">Checking...</strong></div>
+    <div class="metric"><label>INTERFACE</label><strong>Active</strong></div>
+  </section>
+
+  <section class="panel core-area">
+    <div class="core" id="core"><span>J</span></div>
+    <h2>JARVIS</h2>
+    <p id="coreText">AWAITING YOUR COMMAND</p>
+  </section>
+
+  <section class="panel">
+    <h3>QUICK COMMANDS</h3>
+    <div class="metric"><label>01 / INTRODUCTION</label><strong>Who are you?</strong></div>
+    <div class="metric"><label>02 / KNOWLEDGE</label><strong>Explain something</strong></div>
+    <div class="metric"><label>03 / CREATIVE MODE</label><strong>Generate an idea</strong></div>
+    <p style="color:var(--muted);font-size:11px;">Type your command below to begin.</p>
+  </section>
+
+  <section class="panel chat-panel">
+    <h3>NEURAL INTERFACE / COMMUNICATION</h3>
+    <div id="chat">
+      <div class="message bot">Good evening. JARVIS is online. How may I assist you?</div>
+    </div>
+    <form class="input-row" id="form">
+      <input id="message" autocomplete="off" placeholder="Enter a command..." required>
+      <button id="send" type="submit">SEND</button>
+    </form>
+  </section>
+</main>
+
+<footer>JARVIS AI · SECURE CONNECTION · ALL SYSTEMS NOMINAL</footer>
+
+<script>
+const API = "https://jarvis-ai-i5k1.onrender.com";
+const chat = document.getElementById("chat");
+const form = document.getElementById("form");
+const input = document.getElementById("message");
+const send = document.getElementById("send");
+const core = document.getElementById("core");
+const coreText = document.getElementById("coreText");
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+async function checkConnection() {
+  try {
+    const response = await fetch(API + "/");
+    if (!response.ok) throw new Error("Offline");
+    document.getElementById("connection").textContent = "Connected";
+  } catch {
+    document.getElementById("connection").textContent = "Unavailable";
+  }
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const message = input.value.trim();
+  if (!message) return;
+
+  addMessage(message, "user");
+  input.value = "";
+  send.disabled = true;
+  core.classList.add("thinking");
+  coreText.textContent = "PROCESSING YOUR REQUEST...";
+  document.getElementById("coreStatus").textContent = "Processing";
+
+  const loading = addMessage("JARVIS is thinking...", "bot");
+
+  try {
+    const response = await fetch(API + "/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message })
+    });
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Request failed");
+
+    loading.textContent = data.reply || "I received an empty response.";
+    document.getElementById("connection").textContent = "Connected";
+  } catch (error) {
+    loading.textContent = "Connection error: " + error.message;
+    document.getElementById("connection").textContent = "Error";
+  } finally {
+    send.disabled = false;
+    core.classList.remove("thinking");
+    coreText.textContent = "AWAITING YOUR COMMAND";
+    document.getElementById("coreStatus").textContent = "Operational";
+    chat.scrollTop = chat.scrollHeight;
+    input.focus();
+  }
+});
+
+checkConnection();
+</script>
+</body>
+</html>
