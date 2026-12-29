@@ -169,6 +169,7 @@ footer { text-align:center; color:#58788d; font-size:10px; letter-spacing:2px; p
 <script>
 const API = "https://jarvis-ai-i5k1.onrender.com";
 const chat = document.getElementById("chat");
+ const conversationHistory = []; 
 const form = document.getElementById("form");
 const input = document.getElementById("message");
 const send = document.getElementById("send");
@@ -212,13 +213,20 @@ form.addEventListener("submit", async (event) => {
     const response = await fetch(API + "/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message })
+    body: JSON.stringify({
+  message,
+  history: conversationHistory
+})
     });
 
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || "Request failed");
 
     loading.textContent = data.reply || "I received an empty response.";
+    conversationHistory.push(
+  { role: "user", text: message },
+  { role: "model", text: data.reply }
+);
     document.getElementById("connection").textContent = "Connected";
   } catch (error) {
     loading.textContent = "Connection error: " + error.message;
